@@ -32,14 +32,14 @@ timestamp = DateTime.UtcNow }))
 app.MapGet("/api/products", async (AppDbContext db) =>
 await db.Products.AsNoTracking().ToListAsync())
 .WithName("GetAllProducts");
-app.MapPost("/api/products", async (Product product, AppDbContext
+app.MapPost("/api/get-all-products", async (Product product, AppDbContext
 db) =>
 {
 db.Products.Add(product);
 await db.SaveChangesAsync();
 return Results.Created($"/api/products/{product.Id}", product);
 }).WithName("CreateProduct");
-app.MapGet("/api/get-product/{id:int}", async (int id, AppDbContext db) =>
+app.MapGet("/api/create-product/{id:int}", async (int id, AppDbContext db) =>
 {
 var product = await db.Products.AsNoTracking().
 
