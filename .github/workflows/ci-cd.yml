@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# Nécessaire pour que dorny/test-reporter puisse publier le résumé
+permissions:
+  contents: read
+  checks: write
+  actions: read
+
 jobs:
   # ====================================================================
   # JOB 1 : Continuous Integration (Build & Unit Tests)
@@ -34,6 +40,23 @@ jobs:
           --filter "FullyQualifiedName~ProductUnitTests"
           --configuration Release
           --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=UnitResults.trx"
+          --results-directory ./TestResults/UnitTests
+
+      - name: Upload Unit Tests Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: ./TestResults/UnitTests/*.trx
+
+      - name: Publish Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: 'Report - Unit Tests'
+          path: './TestResults/UnitTests/*.trx'
+          reporter: 'dotnet-trx'
 
   # ==========================================================
   # JOB 2 : Tests d'Intégration avec Service SQL Server
@@ -80,3 +103,20 @@ jobs:
           --filter "FullyQualifiedName~ProductIntegrationTests"
           --configuration Release
           --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=IntegrationResults.trx"
+          --results-directory ./TestResults/IntegrationTests
+
+      - name: Upload Integration Tests TRX
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-test-results
+          path: ./TestResults/IntegrationTests/*.trx
+
+      - name: Publish Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: 'Report - Integration Tests'
+          path: './TestResults/IntegrationTests/*.trx'
+          reporter: 'dotnet-trx'
